@@ -1,0 +1,32 @@
+# runtime credentials (never commit)
+.runtime/
+*.json.bak
+*token*
+*credential*
+*secret*
+*password*
+*.pem
+*.key
+auth_server.log
+*.log
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# user data / exported media — never commit
+*.mp3
+*.m4a
+*.wav
+*.ogg
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+exports/
+captures/
