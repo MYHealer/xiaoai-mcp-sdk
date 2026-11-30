@@ -198,6 +198,7 @@ def login_qr(timeout: int = 300) -> Optional[Dict[str, Any]]:
     print(f"[login] OK passToken len={len(pt)} ssecurity len={len(ssec)}")
 
     stok = ""
+    sc = {}
     if loc:
         _, _, hdrs3 = _http_get(loc.replace("\\/", "/"), timeout=15)
         sc = _cookies(hdrs3)
@@ -208,10 +209,15 @@ def login_qr(timeout: int = 300) -> Optional[Dict[str, Any]]:
         stok = pt
     print(f"[login] OK serviceToken len={len(stok)}")
 
+    # sid=miclaw session cookies: api.miclaw.xiaomi.net needs these in addition
+    # to serviceToken; without them the im-files / file-transfer surface returns 401.
+    slh = sc.get("miclaw_slh", "")
+    ph = sc.get("miclaw_ph", "")
     auth = {
         "passToken": pt, "ssecurity": ssec, "userId": uid,
         "cUserId": cid, "serviceToken": stok, "deviceId": _get_device_id(),
         "loginAt": int(time.time()), "refreshAt": int(time.time()),
+        "miclaw_slh": slh, "miclaw_ph": ph,
     }
     save_auth(auth)
     print(f"[login] Saved to {AUTH_FILE}")
@@ -275,6 +281,8 @@ def refresh_token(auth: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, A
     auth.update({
         "serviceToken": new_tok, "ssecurity": ssec,
         "cUserId": new_cid, "deviceId": devid, "refreshAt": int(time.time()),
+        "miclaw_slh": sc2.get("miclaw_slh", ""),
+        "miclaw_ph": sc2.get("miclaw_ph", ""),
     })
     save_auth(auth)
     print("[refresh] Credentials saved")
@@ -321,6 +329,9 @@ def _status() -> None:
     print(f"{'serviceToken':14s} {'set len=' + str(len(st)) if st else '(empty)'}")
     print(f"{'passToken':14s} {'set len=' + str(len(pt)) if pt else '(empty)'}")
     print(f"{'ssecurity':14s} {'set' if auth.get('ssecurity') else '(empty)'}")
+    for k in ("miclaw_slh", "miclaw_ph"):
+        v = auth.get(k, "")
+        print(f"{k:14s} {'set len=' + str(len(v)) if v else '(empty)'}")
     for k in ("loginAt", "refreshAt"):
         ts = auth.get(k, 0)
         if ts:

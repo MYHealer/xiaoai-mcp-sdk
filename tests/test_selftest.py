@@ -18,13 +18,20 @@ def check(cond, msg):
 
 def main():
     print("[compile] all modules")
-    for name in ("mi_auth.py", "xiaoai_auth.py", "xiaoai_client.py", "server.py"):
+    mods = ("mi_auth.py", "xiaoai_auth.py", "xiaoai_client.py", "server.py",
+            "midrop_protocol.py", "midrop_send.py", "mitalk_ws.py")
+    for name in mods:
         py_compile.compile(os.path.join(ROOT, name), doraise=True)
-    check(True, "py_compile mi_auth / xiaoai_auth / xiaoai_client / server")
+    check(True, "py_compile all 7 modules")
 
+    import inspect
+    import json
+    import re
     import mi_auth
     import xiaoai_auth as xa
     import xiaoai_client as xc
+    import midrop_protocol as mp
+    import server
 
     print("[mi_auth] miclaw device id recipe")
     check(mi_auth._udevid("u", "d") == mi_auth._udevid("u", "d")
@@ -42,8 +49,18 @@ def main():
     check("Cookie" in hdrs and "X-E2EE" not in hdrs,
           "agent-api headers: Cookie only, no X-E2EE")
     check(hdrs["Content-Type"] == "application/json", "JSON content type")
-    check(xa.scrub({"Cookie": "x", "serviceToken": "y", "data": {"passToken": "z",
-          "ok": True}}) == {"data": {"ok": True}}, "scrub removes secrets recursively")
+    check(xa.scrub({"Cookie": "x", "serviceToken": "y", "miclaw_slh": "s",
+          "data": {"passToken": "z", "downloadUrl": "u", "ok": True}}) ==
+          {"data": {"ok": True}}, "scrub removes secrets recursively")
+
+    print("[midrop_protocol] cookie needs miclaw_slh / miclaw_ph")
+    ck = mp._cookie({"serviceToken": "fake-st", "miclaw_slh": "fake-slh",
+                     "miclaw_ph": "fake-ph", "cUserId": "fake-cid",
+                     "userId": "fake-uid"})
+    check("serviceToken=fake-st" in ck and "miclaw_slh=fake-slh" in ck
+          and "miclaw_ph=fake-ph" in ck,
+          "im-files cookie includes serviceToken + slh + ph")
+    check("X-E2EE" not in ck, "im-files cookie never carries X-E2EE")
 
     print("[xiaoai_client] fake HTTP surface")
     urls = []
@@ -55,7 +72,7 @@ def main():
                 "levelName": "加强", "usedAmount": 123,
                 "serviceToken": "leaked-st", "Cookie": "leaked-cookie"},
                 "serviceToken": "leaked-st"}
-            return 200, __import__("json").dumps(payload).encode()
+            return 200, json.dumps(payload).encode()
         if url.endswith("/v2/agents"):
             return 200, b'[{"id":"a1","name":"agent-one","type":"chat","model":"m",' \
                         b'"tools":[{"type":"builtin:search","name":"","enabled":true}],' \
@@ -87,14 +104,21 @@ def main():
     check(all("X-E2EE" not in h for _, _, h in urls),
           "no request ever sends X-E2EE")
 
+    print("[server] xiaoai_send_file tool registered")
+    send_fn = getattr(server, "xiaoai_send_file", None)
+    check(callable(send_fn), "server exposes xiaoai_send_file")
+    params = inspect.signature(send_fn).parameters
+    check(all(k in params for k in ("path", "to_device", "auto")),
+          "xiaoai_send_file signature: path / to_device / auto")
+
     print("[security] no hardcoded credentials in sources")
-    import re
     bad = re.compile(
-        r"C:\\\\Users\\\\|v1:[0-9]+:ud:|serviceToken=[A-Za-z0-9]{20,}"
+        r"C:\\\\Users\\\\|E:\\\\逆向工程|v1:[0-9]+:ud:[A-Za-z0-9_-]{8,}|serviceToken=[A-Za-z0-9]{20,}"
         r"|ssecurity[\"']?\\s*[:=]\\s*[\"'][A-Za-z0-9+/=]{20,}",
         re.I,
     )
-    for name in ("mi_auth.py", "xiaoai_auth.py", "xiaoai_client.py", "server.py"):
+    srcs = list(mods) + [os.path.join("tests", "test_selftest.py")]
+    for name in srcs:
         text = open(os.path.join(ROOT, name), encoding="utf-8").read()
         check(not bad.search(text), f"{name}: no hardcoded credential / user path")
 

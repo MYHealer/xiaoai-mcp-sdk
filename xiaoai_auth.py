@@ -13,6 +13,7 @@ import mi_auth
 SENSITIVE_KEYS = (
     "serviceToken", "ssecurity", "passToken", "jwt",
     "accessToken", "access_token", "Cookie", "cookie",
+    "miclaw_slh", "miclaw_ph", "uploadUrl", "downloadUrl",
 )
 
 
