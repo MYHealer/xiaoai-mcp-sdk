@@ -1,12 +1,14 @@
 # Xiaoai Private API MCP SDK
 
 [![License: personal study only](LICENSE)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](https://github.com/MYHealer/xiaoai-mcp-sdk/pulls)
 
 A small, read-first [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for Xiaomi's **miclaw agent-api** — the HTTP surface behind "超级小爱" on PC. It lets an MCP client read membership state, browse preset agents, replay earlier sessions, start a new agent conversation and push a local file to your own bound phone, using **your own account** with credentials obtained by QR-code login at runtime.
 
 > **Personal / research project only. Not affiliated with or endorsed by Xiaomi. Commercial use is prohibited.** Use it only with an account you own. You accept all risks and responsibilities.
 
-The documentation layout is inspired by [python-miio](https://github.com/rytilahti/python-miio). Despite the similar audience, this is **not an IoT device-control library**: it does not control smart-home devices or phones.
+The documentation layout follows [python-miio](https://github.com/rytilahti/python-miio). Despite the similar audience, this is **not an IoT device-control library**: it does not control smart-home devices or phones.
 
 ## Table of contents
 
@@ -269,7 +271,11 @@ Personal study & research only, no commercial use. See [LICENSE](LICENSE).
 
 ## Related projects
 
-- [python-miio](https://github.com/rytilahti/python-miio) — Python library and CLI for controlling Xiaomi smart appliances.
+- [xiaoai-asr-sdk](https://github.com/MYHealer/xiaoai-asr-sdk) — ASR `rpcproxy` endpoints on the anonymous DAA auth chain.
+- [xiaomi-notes-sdk](https://github.com/MYHealer/xiaomi-notes-sdk) — cloud notes / todos / attachments.
+- [xiaomi-gallery-sdk](https://github.com/MYHealer/xiaomi-gallery-sdk) — gallery / photo endpoints.
+- [xiaomi-recorder-sdk](https://github.com/MYHealer/xiaomi-recorder-sdk) — recorder cloud sync / KSS RC4 download.
+- [python-miio](https://github.com/rytilahti/python-miio) — Python library and CLI for Xiaomi smart appliances.
 - [Home Assistant](https://www.home-assistant.io/) — open-source home automation platform.
 - [Model Context Protocol](https://modelcontextprotocol.io/) — the protocol this server implements.
 
